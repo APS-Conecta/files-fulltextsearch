@@ -5,6 +5,11 @@
 # Changelog
 
 
+### 34.0.4 (2026-12-08)
+
+- release and docs only: pin the shared signed-release workflow (#2), Spanish fork landing at .github/README.md (#4)
+
+
 ### 27.0.0
 
 - compat nc27
