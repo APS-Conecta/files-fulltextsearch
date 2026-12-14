@@ -20,11 +20,12 @@ Proveedor de búsqueda en archivos para Nextcloud 34: conserva el identificador 
 
 ```text
 files-fulltextsearch/
-├── .github/        flujo de publicación y esta página
+├── .github/        flujos de publicación (release.yml) y de comprobación de las reglas de agentes (aps-agent-rules.yml), y esta página
 ├── .tx/            configuración de Transifex del original
 ├── LICENSES/       textos de las licencias que declara REUSE.toml
 ├── appinfo/        manifiesto de la aplicación (info.xml)
 ├── css/            estilos de la aplicación
+├── docs/           guías para agentes (agents/), en inglés
 ├── img/            ícono de la aplicación
 ├── l10n/           traducciones de la interfaz
 ├── lib/            servidor en PHP: proveedor, servicios, listeners y comando occ
@@ -32,7 +33,8 @@ files-fulltextsearch/
 ├── templates/      plantillas PHP de las configuraciones
 ├── tests/          pruebas unitarias del original
 ├── vendor-bin/     PHPUnit para las pruebas
-├── CHANGELOG.md    registro de cambios del original
+├── AGENTS.md       reglas de trabajo para agentes, en inglés
+├── CHANGELOG.md    registro de cambios de este repositorio y del original
 ├── LICENSE         texto de la licencia AGPL
 ├── README.md       README del original, sin cambios
 ├── composer.json   dependencias y scripts de PHP
