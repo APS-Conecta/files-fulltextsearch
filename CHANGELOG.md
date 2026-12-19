@@ -5,6 +5,11 @@
 # Changelog
 
 
+### 34.0.5 (2026-12-19)
+
+- docs and CI only: AGENTS.md opens with the org's shared agent rules, rendered again at later commits, and CI runs the org's agent rules check (#8, #9, #10)
+
+
 ### 34.0.4 (2026-12-08)
 
 - release and docs only: pin the shared signed-release workflow (#2), Spanish fork landing at .github/README.md (#4)
