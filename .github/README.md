@@ -14,16 +14,18 @@ Proveedor de búsqueda en archivos para Nextcloud 34: conserva el identificador 
 - Por defecto extrae el texto de los archivos de texto, PDF y de oficina de menos de 20 MB; las carpetas de equipo se indexan solo si se activan en las configuraciones de administración o con `occ files_fulltextsearch:configure`, y los archivos ZIP no se indexan por defecto: se activan con ese comando, porque las configuraciones de administración no ofrecen esa opción.
 - Avisa al índice de los cambios: un archivo creado en una sesión de usuario; un archivo modificado, renombrado o eliminado; y un recurso compartido creado o eliminado.
 - Respecto del original, incluye la [corrección nextcloud/files_fulltextsearch#463](https://github.com/nextcloud/files_fulltextsearch/pull/463) de la rama `stable34`, que la versión 34.0.2 del original no trae: al completar los resultados usa el identificador real del usuario, sin escaparlo, así que un usuario cuyo identificador lleva un punto recibe sus archivos en los resultados.
+- Respecto del original, cada documento de una carpeta de equipo lleva los grupos de su carpeta, también si se indexó antes de activar las carpetas de equipo, si el archivo se compartió fuera de la carpeta o si la cuenta que lo indexó ya no lo tiene. `occ fulltextsearch:index` actualiza los documentos ya indexados: ejecútalo al actualizar la aplicación, al activar las carpetas de equipo y al cambiar los grupos de una carpeta.
 - Respecto del original, se publica como versión firmada, verificable con la clave pública de aplicaciones de la suite (`apps.pub`), mediante el flujo compartido de APS Conecta y no en la tienda de aplicaciones; quita los flujos de CI del original y guarda el script heredado `js/files.js` en `src/legacy-files.js`, que la compilación copia sin cambios.
 
 ## Estructura
 
 ```text
 files-fulltextsearch/
-├── .github/        flujos de publicación (release.yml) y de comprobación de las reglas de agentes (aps-agent-rules.yml), y esta página
+├── .github/        flujos de pruebas (ci.yml), de publicación (release.yml) y de comprobación de las reglas de agentes (aps-agent-rules.yml), y esta página
 ├── .tx/            configuración de Transifex del original
 ├── LICENSES/       textos de las licencias que declara REUSE.toml
 ├── appinfo/        manifiesto de la aplicación (info.xml)
+├── changelog.d/    cambios sin publicar, que pasan a CHANGELOG.md con la versión
 ├── css/            estilos de la aplicación
 ├── docs/           guías para agentes (agents/), en inglés
 ├── img/            ícono de la aplicación
@@ -31,7 +33,7 @@ files-fulltextsearch/
 ├── lib/            servidor en PHP: proveedor, servicios, listeners y comando occ
 ├── src/            interfaz de administración en Vue y el script heredado
 ├── templates/      plantillas PHP de las configuraciones
-├── tests/          pruebas unitarias del original
+├── tests/          pruebas unitarias del original y de este fork
 ├── vendor-bin/     PHPUnit para las pruebas
 ├── AGENTS.md       reglas de trabajo para agentes, en inglés
 ├── CHANGELOG.md    registro de cambios de este repositorio y del original

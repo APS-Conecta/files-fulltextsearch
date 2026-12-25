@@ -25,13 +25,14 @@ use Test\TestCase;
 use Test\Traits\UserTrait;
 
 /**
- * Two users, both members of two groups, with groupfolders from the groupfolders app.
+ * Two users, both members of two groups, and an outsider in none, with groupfolders from the groupfolders app.
  */
 abstract class GroupFoldersTestCase extends TestCase {
 	use UserTrait;
 
 	protected const ALICE = 'ffts_alice';
 	protected const BOB = 'ffts_bob';
+	protected const OUTSIDER = 'ffts_outsider';
 	protected const GROUP = 'ffts_group';
 	protected const OTHER_GROUP = 'ffts_other_group';
 
@@ -46,6 +47,7 @@ abstract class GroupFoldersTestCase extends TestCase {
 
 		$alice = $this->createUser(self::ALICE, 'test');
 		$bob = $this->createUser(self::BOB, 'test');
+		$this->createUser(self::OUTSIDER, 'test');
 
 		$groupManager = Server::get(IGroupManager::class);
 		foreach ([self::GROUP, self::OTHER_GROUP] as $groupId) {
@@ -56,6 +58,7 @@ abstract class GroupFoldersTestCase extends TestCase {
 
 		$this->folderManager = Server::get(FolderManager::class);
 		$this->rootFolder = Server::get(IRootFolder::class);
+		$this->rootFolder->getUserFolder(self::OUTSIDER)->newFolder('ffts_local');
 	}
 
 	#[\Override]
@@ -73,11 +76,11 @@ abstract class GroupFoldersTestCase extends TestCase {
 		parent::tearDown();
 	}
 
-	protected function createGroupFoldersService(): GroupFoldersService {
+	protected function createGroupFoldersService(bool $enabled = true): GroupFoldersService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getAppValueBool')
 			->with(ConfigLexicon::FILES_GROUP_FOLDERS)
-			->willReturn(true);
+			->willReturn($enabled);
 
 		return new GroupFoldersService(
 			Server::get(IGroupManager::class),
