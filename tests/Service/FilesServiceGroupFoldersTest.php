@@ -358,6 +358,24 @@ class FilesServiceGroupFoldersTest extends GroupFoldersTestCase {
 		$this->assertSame([self::GROUP], $this->writtenGroups($file));
 	}
 
+	public function testSubfolderMovedToAnotherTeamFolderGetsItsGroups(): void {
+		$this->createGroupFolderWithContent();
+		$this->createGroupFolder('ffts_target', self::OTHER_GROUP);
+		$file = $this->fileId('ffts_docs/sub/b.txt');
+		$this->crawl(self::ALICE);
+		$this->assertSame([self::GROUP], $this->writtenGroups($file));
+
+		$this->move('ffts_docs/sub', 'ffts_target/sub');
+		$this->assertSame($file, $this->fileId('ffts_target/sub/b.txt'));
+		$this->startProcess();
+		$this->crawl(self::ALICE);
+		$this->assertSame([self::OTHER_GROUP], $this->writtenGroups($file));
+
+		$this->startProcess();
+		$this->crawl(self::ALICE);
+		$this->assertArrayNotHasKey($file, $this->written, 'an up-to-date document is not written again');
+	}
+
 	public function testFileMovedOutOfTheFolderByAnotherMemberFollowsThatMember(): void {
 		$this->createGroupFolderWithContent();
 		$file = $this->fileId('ffts_docs/a.txt');
