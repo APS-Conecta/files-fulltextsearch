@@ -26,6 +26,7 @@ use OCA\Files_FullTextSearch\Tools\Traits\TArrayTools;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Comments\ICommentsManager;
+use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
 use OCP\Files\FileInfo;
 use OCP\Files\Folder;
@@ -82,6 +83,7 @@ class FilesService {
 		private GroupFoldersService $groupFoldersService,
 		private ExtensionService $extensionService,
 		private IFullTextSearchManager $fullTextSearchManager,
+		private IUserMountCache $userMountCache,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -428,9 +430,9 @@ class FilesService {
 		$source = '';
 
 		try {
+			$this->groupFoldersService->getFileSource($file, $source);
 			$this->localFilesService->getFileSource($file, $source);
 			$this->externalFilesService->getFileSource($file, $source);
-			$this->groupFoldersService->getFileSource($file, $source);
 		} catch (KnownFileSourceException $e) {
 			/** we know the source, just leave. */
 		}
@@ -583,7 +585,8 @@ class FilesService {
 
 		$index = $document->getIndex();
 
-		if (!$this->configService->compareIndexOptions($index)) {
+		if (!$this->configService->compareIndexOptions($index)
+			|| !$this->groupFoldersService->isAccessUpToDate($document)) {
 			$index->setStatus(IIndex::INDEX_CONTENT);
 			$document->setIndex($index);
 
@@ -610,6 +613,7 @@ class FilesService {
 	 * @throws FileIsNotIndexableException
 	 */
 	public function updateDocument(IIndex $index): FilesDocument {
+		$this->replaceLostOwner($index);
 		$this->impersonateOwner($index);
 		$this->initFileSystems($index->getOwnerId());
 
@@ -1065,6 +1069,20 @@ class FilesService {
 		}
 
 		return true;
+	}
+
+	/** The account that indexed a file can lose it (it left the group, the file moved): another one that has it goes on. */
+	private function replaceLostOwner(IIndex $index): void {
+		$fileId = (int)$index->getDocumentId();
+		foreach ([null, ...$this->userMountCache->getMountsForFileId($fileId)] as $mount) {
+			$userId = $mount?->getUser()->getUID() ?? $index->getOwnerId();
+			try {
+				$this->getFileFromId($userId, $fileId);
+				$index->setOwnerId($userId);
+				return;
+			} catch (Exception) {
+			}
+		}
 	}
 
 	/**

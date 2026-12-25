@@ -31,6 +31,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Comments\ICommentsManager;
 use OCP\Constants;
+use OCP\Files\Config\IUserMountCache;
 use OCP\Files\IMimeTypeDetector;
 use OCP\Files\ISetupManager;
 use OCP\FullTextSearch\IFullTextSearchManager;
@@ -95,6 +96,7 @@ class FilesServiceGroupFoldersTest extends GroupFoldersTestCase {
 			groupFoldersService: $this->createGroupFoldersService($groupFoldersEnabled),
 			extensionService: $this->createMock(ExtensionService::class),
 			fullTextSearchManager: $this->createMock(IFullTextSearchManager::class),
+			userMountCache: Server::get(IUserMountCache::class),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 	}

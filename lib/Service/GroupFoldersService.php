@@ -18,6 +18,7 @@ use OCA\Files_FullTextSearch\Model\FilesDocument;
 use OCA\Files_FullTextSearch\Model\MountPoint;
 use OCA\Files_FullTextSearch\Tools\Traits\TArrayTools;
 use OCA\GroupFolders\Folder\FolderManager;
+use OCA\GroupFolders\Mount\GroupFolderStorage;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Files\Node;
 use OCP\FullTextSearch\Model\IIndex;
@@ -47,6 +48,8 @@ class GroupFoldersService {
 	private ?array $allFolders = null;
 	/** @var array<int, true> ids of groupfolders using advanced permissions (ACL) */
 	private array $aclFolders = [];
+	/** @var array<int, string> groupfolder id => hash of its groups */
+	private array $groupsHashes = [];
 	/** @var array<int, string> groupfolder id => user crawling it during this run */
 	private array $crawlOwners = [];
 
@@ -123,9 +126,7 @@ class GroupFoldersService {
 	 * @throws KnownFileSourceException
 	 */
 	public function getFileSource(Node $file, string &$source): void {
-		if ($file->getMountPoint()
-			->getMountType() !== 'group'
-			|| $this->folderManager === null) {
+		if ($this->folderManager === null) {
 			return;
 		}
 
@@ -160,8 +161,20 @@ class GroupFoldersService {
 		}
 
 		$document->getIndex()
-			->addOptionInt('group_folder_id', $mount->getId());
+			->addOptionInt('group_folder_id', $mount->getId())
+			->addOption('group_folder_groups', $this->groupsHashes[$mount->getId()]);
 		$document->setAccess($access);
+	}
+
+	/** The index keeps a hash of the groups its document was written with: the groupfolder may have others. */
+	public function isAccessUpToDate(FilesDocument $document): bool {
+		$index = $document->getIndex();
+		if ($document->getSource() !== ConfigLexicon::FILES_GROUP_FOLDERS) {
+			return $index->getSource() !== ConfigLexicon::FILES_GROUP_FOLDERS;
+		}
+
+		$hash = $this->groupsHashes[$index->getOptionInt('group_folder_id')] ?? null;
+		return $index->getSource() === ConfigLexicon::FILES_GROUP_FOLDERS && $index->getOption('group_folder_groups') === $hash;
 	}
 
 	public function getShareUsers(FilesDocument $document, array &$users): void {
@@ -173,12 +186,13 @@ class GroupFoldersService {
 	}
 
 	/**
+	 * The storage names the groupfolder, also when the file reaches the user as a share.
 	 * @throws FileIsNotIndexableException
 	 */
 	private function getMountPoint(Node $file): MountPoint {
+		$storage = $file->getStorage();
 		foreach ($this->groupFolders as $mount) {
-			$mountPath = rtrim($mount->getPath(), '/');
-			if ($file->getPath() === $mountPath || str_starts_with($file->getPath(), $mountPath . '/')) {
+			if ($storage->instanceOfStorage(GroupFolderStorage::class) && $storage->getFolderId() === $mount->getId()) {
 				return $mount;
 			}
 		}
@@ -203,6 +217,8 @@ class GroupFoldersService {
 				$this->aclFolders[$this->getInt('id', $mount, -1)] = true;
 			}
 
+			ksort($mount['groups']);
+			$this->groupsHashes[$this->getInt('id', $mount, -1)] = md5(json_encode(array_keys($mount['groups'])));
 			$mountPoint = new MountPoint();
 			$mountPoint->setId($this->getInt('id', $mount, -1))
 				->setPath('/' . $userId . '/files/' . $mount['mount_point'])
