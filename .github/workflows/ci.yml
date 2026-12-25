@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 APS Conecta
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  phpunit:
+    name: PHPUnit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nextcloud/server
+          ref: 3fe28c7862d1243afea81b1f086ddb09d33e3c11 # v34.0.7
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: apps/files_fulltextsearch
+          persist-credentials: false
+      - name: Unpack the apps the tests need
+        run: |
+          releases=https://github.com/nextcloud-releases
+          curl -fsSL -O "$releases/groupfolders/releases/download/v22.0.8/groupfolders-v22.0.8.tar.gz" \
+            -O "$releases/fulltextsearch/releases/download/v34.0.3/fulltextsearch-v34.0.3.tar.gz"
+          echo "627c5f0f360c036d2c51ec5cec6a15b800b151338beba215e2ef76334832a01b  groupfolders-v22.0.8.tar.gz
+          3a4be36078a4c0aee578b87a0155cbbc2a5931b6ead5c302da8c774f285c2aec  fulltextsearch-v34.0.3.tar.gz" | sha256sum -c -
+          tar -xzf groupfolders-v22.0.8.tar.gz -C apps
+          tar -xzf fulltextsearch-v34.0.3.tar.gz -C apps
+      - name: Install Nextcloud on SQLite and PHPUnit
+        run: |
+          php occ maintenance:install --admin-pass admin
+          php occ app:enable groupfolders fulltextsearch files_fulltextsearch
+          composer install --no-interaction --working-dir apps/files_fulltextsearch/vendor-bin/phpunit
+      - name: Unit tests
+        run: apps/files_fulltextsearch/vendor-bin/phpunit/vendor/bin/phpunit -c apps/files_fulltextsearch/tests/phpunit.xml
