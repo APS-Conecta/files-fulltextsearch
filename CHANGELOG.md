@@ -5,6 +5,11 @@
 # Changelog
 
 
+### 34.0.6 (2026-12-25)
+
+- fix: every member of a team folder's groups finds its documents, also those indexed before team folders were turned on, those shared with a person outside the folder, and those whose first account left the group; `occ fulltextsearch:index` gives the documents already indexed the groups the folder has (#14)
+
+
 ### 34.0.5 (2026-12-19)
 
 - docs and CI only: AGENTS.md opens with the org's shared agent rules, rendered again at later commits, and CI runs the org's agent rules check (#8, #9, #10)
