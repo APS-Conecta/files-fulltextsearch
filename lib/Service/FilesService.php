@@ -392,6 +392,7 @@ class FilesService {
 
 		$document->setModifiedTime($file->getMTime())
 			->setSource($source);
+		$this->groupFoldersService->setGroupFolder($document, $file);
 
 		$tagIds = $this->systemTagObjectMapper->getTagIdsForObjects([$file->getId()], 'files');
 		if (array_key_exists($file->getId(), $tagIds)) {

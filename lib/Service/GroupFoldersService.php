@@ -166,15 +166,27 @@ class GroupFoldersService {
 		$document->setAccess($access);
 	}
 
-	/** The index keeps a hash of the groups its document was written with: the groupfolder may have others. */
+	/** Keeps on the document, out of the index, the groupfolder its file is in: isAccessUpToDate() reads it. */
+	public function setGroupFolder(FilesDocument $document, Node $file): void {
+		if ($document->getSource() === ConfigLexicon::FILES_GROUP_FOLDERS) {
+			$document->setInfoInt('_group_folder_id', $this->getMountPoint($file)->getId());
+		}
+	}
+
+	/**
+	 * The index keeps the groupfolder its document was written in and a hash of the groups it was written with. Both must
+	 * be those of the groupfolder the file is in at this crawl: the file may have moved, and the folder may have other groups.
+	 */
 	public function isAccessUpToDate(FilesDocument $document): bool {
 		$index = $document->getIndex();
 		if ($document->getSource() !== ConfigLexicon::FILES_GROUP_FOLDERS) {
 			return $index->getSource() !== ConfigLexicon::FILES_GROUP_FOLDERS;
 		}
 
-		$hash = $this->groupsHashes[$index->getOptionInt('group_folder_id')] ?? null;
-		return $index->getSource() === ConfigLexicon::FILES_GROUP_FOLDERS && $index->getOption('group_folder_groups') === $hash;
+		$folderId = $document->getInfoInt('_group_folder_id');
+		return $index->getSource() === ConfigLexicon::FILES_GROUP_FOLDERS
+			&& $index->getOptionInt('group_folder_id') === $folderId
+			&& $index->getOption('group_folder_groups') === $this->groupsHashes[$folderId];
 	}
 
 	public function getShareUsers(FilesDocument $document, array &$users): void {

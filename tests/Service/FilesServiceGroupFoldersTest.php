@@ -376,6 +376,19 @@ class FilesServiceGroupFoldersTest extends GroupFoldersTestCase {
 		$this->assertArrayNotHasKey($file, $this->written, 'an up-to-date document is not written again');
 	}
 
+	/** The cron job picks an account from the groups of the folder that the row of the index names. */
+	public function testSubfolderMovedToATeamFolderWithTheSameGroupsIsWrittenAgain(): void {
+		$this->createGroupFolderWithContent();
+		$this->createGroupFolder('ffts_target');
+		$file = $this->fileId('ffts_docs/sub/b.txt');
+		$this->crawl(self::ALICE);
+
+		$this->move('ffts_docs/sub', 'ffts_target/sub');
+		$this->startProcess();
+		$this->crawl(self::ALICE);
+		$this->assertSame([self::GROUP], $this->writtenGroups($file));
+	}
+
 	public function testFileMovedOutOfTheFolderByAnotherMemberFollowsThatMember(): void {
 		$this->createGroupFolderWithContent();
 		$file = $this->fileId('ffts_docs/a.txt');
