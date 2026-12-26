@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   release:
-    uses: APS-Conecta/.github/.github/workflows/app-release.yml@064711df8c14749c1de0be7f4975cf737103eed9 # 2026-11-10
+    uses: APS-Conecta/.github/.github/workflows/app-release.yml@2492f352cefa9ad37df94338c86e82a3f4a6ccab # 2026-12-25
     permissions:
       contents: write
     with:
