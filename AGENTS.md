@@ -25,4 +25,4 @@ These shared rules are written once in APS-Conecta/.github. The rules of this re
 
 - Fork of [nextcloud/files_fulltextsearch](https://github.com/nextcloud/files_fulltextsearch); the base is commit `26bd54d` of its `stable34` branch. The root `README.md` stays upstream's, untouched, and the APS landing page is `.github/README.md`.
 - A PR that changes what the app does relative to upstream adds a «Respecto del original» line for it to the landing's «Qué hace».
-- Gate: the jobs a pull request runs in `.github/workflows/ci.yml`, `.github/workflows/release.yml` and `.github/workflows/aps-agent-rules.yml`; a job that calls a reusable workflow (`uses:`) runs that workflow's steps at its pinned commit, with the inputs under `with:`.
+- Gate: the jobs a pull request runs in `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/workflows/aps-agent-rules.yml` and `.github/workflows/aps-loading-check.yml`; a job that calls a reusable workflow (`uses:`) runs that workflow's steps at its pinned commit, with the inputs under `with:`.

@@ -21,7 +21,7 @@ Proveedor de búsqueda en archivos para Nextcloud 34: conserva el identificador 
 
 ```text
 files-fulltextsearch/
-├── .github/        flujos de pruebas (ci.yml), de publicación (release.yml) y de comprobación de las reglas de agentes (aps-agent-rules.yml), y esta página
+├── .github/        flujos de pruebas (ci.yml), de publicación (release.yml) y de comprobación de las reglas de agentes (aps-agent-rules.yml) y de las esperas (aps-loading-check.yml), y esta página
 ├── .tx/            configuración de Transifex del original
 ├── LICENSES/       textos de las licencias que declara REUSE.toml
 ├── appinfo/        manifiesto de la aplicación (info.xml)
