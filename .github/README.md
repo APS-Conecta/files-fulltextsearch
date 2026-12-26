@@ -38,6 +38,7 @@ files-fulltextsearch/
 ├── AGENTS.md       reglas de trabajo para agentes, en inglés
 ├── CHANGELOG.md    registro de cambios de este repositorio y del original
 ├── LICENSE         texto de la licencia AGPL
+├── NOVEDADES.md    novedades de cada versión, en español
 ├── README.md       README del original, sin cambios
 ├── composer.json   dependencias y scripts de PHP
 ├── package.json    dependencias y scripts de JavaScript
@@ -80,7 +81,7 @@ sudo -u www-data php "$nc/occ" app:enable files_fulltextsearch
 ## Publicación de versiones
 
 1. Fijar la versión nueva, por ejemplo `34.0.4`, en `appinfo/info.xml`: `sed -i 's|<version>[^<]*</version>|<version>34.0.4</version>|' appinfo/info.xml`.
-2. Fusionar el cambio en `main` por pull request.
+2. Escribir en `NOVEDADES.md` la sección `## 34.0.4 - AAAA-MM-DD` con lo que nota una persona (sin ella, `release.yml` falla), y fusionar el cambio en `main` por pull request.
 3. Crear y subir la etiqueta; solo un administrador del repositorio puede crear una etiqueta `v*` (conjunto de reglas «Owner version tags»):
 
    ```bash
